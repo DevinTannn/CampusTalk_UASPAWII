@@ -1,0 +1,17 @@
+# Node / JS
+node_modules/
+.env
+
+# Laravel / PHP
+/vendor/
+.env
+
+# Flutter / Dart
+.dart_tool/
+.build/
+build/
+
+# OS / IDE Files
+.DS_Store
+.vscode/
+.idea/
