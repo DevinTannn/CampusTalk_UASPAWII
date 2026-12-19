@@ -6,6 +6,7 @@ Folder ini adalah daftar pekerjaan frontend yang disesuaikan dengan route, contr
 
 - Backend menyediakan endpoint baca dan buat untuk users, groups, dan channels; messages juga menyediakan baca, buat, dan hapus.
 - Model user memiliki `password`, tetapi route user hanya menyediakan `GET /users`, `GET /users/:id`, dan `POST /users`. Tidak ada endpoint login, token/session, logout, atau verifikasi password yang terlihat.
+- Controller `GET /users` mengembalikan dokumen user tanpa menyaring field `password`; backend perlu menyembunyikan field sensitif sebelum data ini dipakai di antarmuka.
 - Backend juga belum memiliki middleware autentikasi/otorisasi. Middleware yang ada hanya menangani error.
 - Karena itu, login dan route guard frontend dicatat sebagai pekerjaan yang menunggu dukungan autentikasi backend. Jangan menganggap `POST /users` sebagai endpoint login.
 
