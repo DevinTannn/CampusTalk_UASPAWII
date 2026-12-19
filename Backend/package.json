@@ -7,6 +7,7 @@
     "start": "node app.js"
   },
   "dependencies": {
+    "cors": "^2.8.6",
     "dotenv": "^18.0.8",
     "express": "^4.19.2",
     "mongoose": "^9.11.3",

@@ -1,5 +1,5 @@
-// TODO: Form POST /groups dengan field wajib nama dan pembuatId.
 import { useState } from "react";
+import { createGroup } from "../../services/groupService";
 
 export default function GroupForm({ onCreate, onSuccess, isSubmitting = false }) {
   const [nama, setNama] = useState("");
@@ -36,23 +36,7 @@ export default function GroupForm({ onCreate, onSuccess, isSubmitting = false })
       if (typeof onCreate === "function") {
         createdGroup = await onCreate(payload);
       } else {
-        // Fallback langsung ke endpoint backend jika onCreate belum diteruskan
-        const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
-        const response = await fetch(`${baseUrl}/groups`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Gagal menambahkan grup.");
-        }
-
-        createdGroup = data;
+        createdGroup = await createGroup(payload);
       }
 
       // Reset form setelah berhasil ditambahkan (status 201)

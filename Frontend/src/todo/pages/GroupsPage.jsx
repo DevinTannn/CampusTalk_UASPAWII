@@ -1,9 +1,8 @@
-// TODO: Gabungkan daftar dan form groups; tangani loading, kosong, dan error.
 import { useCallback, useEffect, useState } from "react";
 import GroupForm from "../components/groups/GroupForm";
 import GroupList from "../components/groups/GroupList";
+import { createGroup, getGroups } from "../services/groupService";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 const DEFAULT_LIMIT = 10;
 
 export default function GroupsPage() {
@@ -23,24 +22,13 @@ export default function GroupsPage() {
     setErrorMessage("");
 
     try {
-      const params = new URLSearchParams({
-        page: String(targetPage),
-        limit: String(targetLimit),
-      });
-
-      const response = await fetch(`${BASE_URL}/groups?${params.toString()}`);
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Gagal memuat data grup.");
-      }
-
-      const list = Array.isArray(result?.data) ? result.data : [];
+      const result = await getGroups({ page: targetPage, limit: targetLimit });
+      const list = result.data;
       setGroups(list);
       setPagination({
-        page: result?.page || targetPage,
-        limit: result?.limit || targetLimit,
-        total: typeof result?.total === "number" ? result.total : list.length,
+        page: result.page,
+        limit: result.limit,
+        total: result.total,
       });
     } catch (err) {
       setErrorMessage(err.message || "Terjadi kesalahan saat mengambil daftar grup.");
@@ -59,20 +47,7 @@ export default function GroupsPage() {
     setSuccessMessage("");
 
     try {
-      const response = await fetch(`${BASE_URL}/groups`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Gagal menambahkan grup.");
-      }
-
+      const data = await createGroup(payload);
       setSuccessMessage(`Grup "${data.nama || payload.nama}" berhasil ditambahkan.`);
       await fetchGroups(1, pagination.limit);
       return data;

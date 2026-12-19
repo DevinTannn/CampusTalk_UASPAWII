@@ -1,5 +1,5 @@
-// TODO: Tampilkan hasil GET /groups dan pagination; tangani loading, kosong, dan error.
 import { useEffect, useState } from "react";
+import { getGroups } from "../../services/groupService";
 
 export default function GroupList({
   items,
@@ -42,20 +42,7 @@ export default function GroupList({
       if (typeof onFetchGroups === "function") {
         result = await onFetchGroups({ page: targetPage, limit: pageLimit });
       } else {
-        const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
-        const params = new URLSearchParams({
-          page: String(targetPage),
-          limit: String(pageLimit),
-        });
-
-        const response = await fetch(`${baseUrl}/groups?${params.toString()}`);
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Gagal memuat daftar grup.");
-        }
-
-        result = data;
+        result = await getGroups({ page: targetPage, limit: pageLimit });
       }
 
       const list = Array.isArray(result) ? result : result?.data || [];

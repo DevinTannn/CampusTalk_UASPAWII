@@ -1,5 +1,4 @@
-// TODO: Integrasikan GET /groups, GET /groups/:id, POST /groups, filter, dan pagination.
-const BASE_URL = (import.meta.env?.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
+const BASE_URL = (import.meta.env?.VITE_API_URL || import.meta.env?.VITE_API_BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
 const GROUPS_ENDPOINT = `${BASE_URL}/groups`;
 
 function buildErrorMessage(payload, fallbackMessage) {

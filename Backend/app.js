@@ -1,9 +1,25 @@
 require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors");
 
 const app = express();
+const configuredOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const localFrontendOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || configuredOrigins.includes(origin) || localFrontendOrigin.test(origin)) {
+      callback(null, true);
+      return;
+    }
+
+    callback(new Error(`Origin ${origin} tidak diizinkan oleh CORS.`));
+  },
+}));
 app.use(express.json());
 
 mongoose.connect(process.env.MONGODB_URI)
