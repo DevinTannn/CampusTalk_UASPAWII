@@ -4,7 +4,8 @@
   "description": "Starter RESTful API CRUD dengan Express.js - Pertemuan 3-4 PAW II",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js"
+    "start": "node app.js",
+    "dev": "nodemon app.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

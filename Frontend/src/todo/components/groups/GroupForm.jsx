@@ -1,50 +1,60 @@
 import { useState } from "react";
-import { createGroup } from "../../services/groupService";
+import { createGroup, updateGroup } from "../../services/groupService";
 
-export default function GroupForm({ onCreate, onSuccess, isSubmitting = false }) {
-  const [nama, setNama] = useState("");
-  const [pembuatId, setPembuatId] = useState("");
+export default function GroupForm({
+  group,
+  onCreate,
+  onUpdate,
+  onCancel,
+  isSubmitting = false,
+}) {
+  const [nama, setNama] = useState(group?.nama || "");
+  const [deskripsi, setDeskripsi] = useState(group?.deskripsi || "");
+  const [pembuatId, setPembuatId] = useState(group?.pembuatId ? String(group.pembuatId) : "");
   const [errorMessage, setErrorMessage] = useState("");
+  const isEditing = Boolean(group);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setErrorMessage("");
 
     const trimmedNama = nama.trim();
+    const trimmedDeskripsi = deskripsi.trim();
     const parsedPembuatId = Number(pembuatId);
 
-    // Validasi awal di sisi klien sebelum kirim ke POST /groups
     if (!trimmedNama) {
       setErrorMessage("Nama grup wajib diisi.");
       return;
     }
 
-    if (!pembuatId || Number.isNaN(parsedPembuatId) || parsedPembuatId <= 0) {
-      setErrorMessage("Pembuat ID wajib diisi berupa angka valid.");
+    if (!isEditing && (!pembuatId || !Number.isInteger(parsedPembuatId) || parsedPembuatId <= 0)) {
+      setErrorMessage("Pembuat ID wajib diisi berupa angka bulat positif.");
       return;
     }
 
     const payload = {
       nama: trimmedNama,
-      pembuatId: parsedPembuatId,
+      deskripsi: trimmedDeskripsi,
     };
 
     try {
-      let createdGroup = null;
-
-      // Jika parent (GroupsPage / groupService) menyediakan fungsi submit (misal POST /groups)
-      if (typeof onCreate === "function") {
-        createdGroup = await onCreate(payload);
+      if (isEditing) {
+        const groupId = group._id || group.id;
+        if (typeof onUpdate === "function") {
+          await onUpdate(groupId, payload);
+        } else {
+          await updateGroup(groupId, payload);
+        }
       } else {
-        createdGroup = await createGroup(payload);
-      }
-
-      // Reset form setelah berhasil ditambahkan (status 201)
-      setNama("");
-      setPembuatId("");
-
-      if (typeof onSuccess === "function") {
-        onSuccess(createdGroup);
+        const createPayload = { ...payload, pembuatId: parsedPembuatId };
+        if (typeof onCreate === "function") {
+          await onCreate(createPayload);
+        } else {
+          await createGroup(createPayload);
+        }
+        setNama("");
+        setDeskripsi("");
+        setPembuatId("");
       }
     } catch (err) {
       setErrorMessage(err.message || "Terjadi kesalahan saat menyimpan grup.");
@@ -52,13 +62,15 @@ export default function GroupForm({ onCreate, onSuccess, isSubmitting = false })
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
-      <div>
-        <label htmlFor="group-nama">Nama Grup</label>
+    <form className="row g-3" onSubmit={handleSubmit} noValidate>
+      <div className="col-12">
+        <label className="form-label" htmlFor="group-nama">Nama grup</label>
         <input
+          className="form-control"
           id="group-nama"
           name="nama"
           type="text"
+          maxLength={100}
           placeholder="Contoh: Kelompok Belajar Mandiri"
           value={nama}
           onChange={(e) => setNama(e.target.value)}
@@ -67,31 +79,57 @@ export default function GroupForm({ onCreate, onSuccess, isSubmitting = false })
         />
       </div>
 
-      <div>
-        <label htmlFor="group-pembuat-id">Pembuat ID</label>
-        <input
-          id="group-pembuat-id"
-          name="pembuatId"
-          type="number"
-          min="1"
-          step="1"
-          placeholder="Contoh: 1"
-          value={pembuatId}
-          onChange={(e) => setPembuatId(e.target.value)}
+      <div className="col-12">
+        <label className="form-label" htmlFor="group-deskripsi">Deskripsi</label>
+        <textarea
+          className="form-control"
+          id="group-deskripsi"
+          name="deskripsi"
+          rows="3"
+          maxLength={500}
+          placeholder="Jelaskan tujuan atau topik grup (opsional)"
+          value={deskripsi}
+          onChange={(e) => setDeskripsi(e.target.value)}
           disabled={isSubmitting}
-          required
         />
+        <div className="form-text">{deskripsi.length}/500 karakter</div>
       </div>
 
-      {errorMessage && (
-        <p role="alert">
-          {errorMessage}
-        </p>
+      {!isEditing && (
+        <div className="col-12">
+          <label className="form-label" htmlFor="group-pembuat-id">Pembuat ID</label>
+          <input
+            className="form-control"
+            id="group-pembuat-id"
+            name="pembuatId"
+            type="number"
+            min="1"
+            step="1"
+            placeholder="Contoh: 1"
+            value={pembuatId}
+            onChange={(e) => setPembuatId(e.target.value)}
+            disabled={isSubmitting}
+            required
+          />
+        </div>
       )}
 
-      <button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Menyimpan..." : "Tambah Grup"}
-      </button>
+      {errorMessage && (
+        <div className="col-12">
+          <p className="alert alert-danger mb-0" role="alert">{errorMessage}</p>
+        </div>
+      )}
+
+      <div className="col-12 d-flex flex-wrap gap-2">
+        <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Menyimpan..." : isEditing ? "Simpan perubahan" : "Tambah grup"}
+        </button>
+        {isEditing && (
+          <button className="btn btn-outline-secondary" type="button" onClick={onCancel} disabled={isSubmitting}>
+            Batal
+          </button>
+        )}
+      </div>
     </form>
   );
 }

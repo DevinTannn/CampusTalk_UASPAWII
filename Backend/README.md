@@ -26,9 +26,11 @@ Buka `app.js` dan lengkapi setiap `// TODO` sesuai komentar (5 handler: GET semu
 
 ```bash
 npm install
-npm start
+npm run dev
 # server berjalan di http://localhost:3000
 ```
+
+`npm run dev` menjalankan server dengan auto-reload saat kode backend berubah. Gunakan `npm start` untuk menjalankan server tanpa auto-reload.
 
 Uji dengan `curl` atau Thunder Client, contoh:
 

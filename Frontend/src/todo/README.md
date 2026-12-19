@@ -1,10 +1,10 @@
-# TODO Frontend CampusTalk
+# Frontend CampusTalk
 
-Folder ini adalah daftar pekerjaan frontend yang disesuaikan dengan route, controller, dan model di `Backend/`. Semua file `.jsx` dan `.js` di bawah tetap berupa placeholder berisi TODO; belum ada implementasi aplikasi.
+Folder ini berisi implementasi frontend yang disesuaikan dengan route, controller, dan model di `Backend/`. Modul grup sudah menyediakan daftar, pencarian, tambah, edit, dan hapus; modul lain masih menjadi pekerjaan lanjutan.
 
 ## Temuan dari backend
 
-- Backend menyediakan endpoint baca dan buat untuk users, groups, dan channels; messages juga menyediakan baca, buat, dan hapus.
+- Backend menyediakan endpoint CRUD untuk groups; users dan channels menyediakan baca/buat, sedangkan messages menyediakan baca/buat/hapus.
 - Model user memiliki `password`, tetapi route user hanya menyediakan `GET /users`, `GET /users/:id`, dan `POST /users`. Tidak ada endpoint login, token/session, logout, atau verifikasi password yang terlihat.
 - Controller `GET /users` mengembalikan dokumen user tanpa menyaring field `password`; backend perlu menyembunyikan field sensitif sebelum data ini dipakai di antarmuka.
 - Backend juga belum memiliki middleware autentikasi/otorisasi. Middleware yang ada hanya menangani error.
@@ -28,10 +28,13 @@ Folder ini adalah daftar pekerjaan frontend yang disesuaikan dengan route, contr
 
 ### Grup
 
-- `components/groups/GroupList.jsx` — tampilkan daftar grup dari `GET /groups` beserta pagination.
-- `components/groups/GroupForm.jsx` — sediakan form `POST /groups` dengan field wajib `nama` dan `pembuatId`.
-- `pages/GroupsPage.jsx` — gabungkan daftar dan form grup serta tangani loading, kosong, dan error.
-- `services/groupService.js` — integrasikan `GET /groups`, `GET /groups/:id`, dan `POST /groups`, termasuk filter `nama`/`pembuatId` dan pagination.
+- `components/groups/GroupList.jsx` — daftar grup, pagination, serta aksi edit dan hapus.
+- `components/groups/GroupForm.jsx` — form buat/edit grup dengan nama dan deskripsi; pembuatan juga meminta `pembuatId`.
+- `pages/GroupsPage.jsx` — halaman grup dengan pencarian nama, konfirmasi hapus, dan status loading/error.
+- `services/groupService.js` — integrasikan endpoint daftar, detail, buat, edit, dan hapus grup.
+- Bootstrap 5 digunakan sebagai CSS framework frontend.
+
+Endpoint grup: `GET /groups`, `GET /groups/:id`, `POST /groups`, `PATCH /groups/:id`, dan `DELETE /groups/:id`. Field `deskripsi` bersifat opsional, maksimal 500 karakter.
 
 ### Channels
 
@@ -49,4 +52,4 @@ Folder ini adalah daftar pekerjaan frontend yang disesuaikan dengan route, contr
 
 ## Bentuk response yang perlu diperhatikan
 
-Endpoint daftar mengembalikan `{ data, page, limit, total }`. Endpoint pembuatan mengembalikan dokumen baru dengan status `201`; penghapusan pesan mengembalikan `{ message }`. Error backend mengembalikan `{ message }`.
+Endpoint daftar mengembalikan `{ data, page, limit, total }`. Endpoint pembuatan mengembalikan dokumen baru dengan status `201`; endpoint penghapusan mengembalikan `{ message }`. Error backend mengembalikan `{ message }`.

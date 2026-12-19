@@ -6,7 +6,8 @@ async function getAll(req, res, next) {
   try {
     const filter = {};
     if (req.query.nama) {
-      filter.nama = { $regex: req.query.nama, $options: 'i' };
+      const nama = String(req.query.nama).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.nama = { $regex: nama, $options: 'i' };
     }
     if (req.query.pembuatId) {
       filter.pembuatId = req.query.pembuatId;
@@ -46,11 +47,56 @@ async function getById(req, res, next) {
 
 async function create(req, res, next) {
   try {
-    const baru = await Group.create(req.body);
+    const baru = await Group.create({
+      nama: req.body.nama,
+      deskripsi: req.body.deskripsi,
+      pembuatId: req.body.pembuatId,
+    });
     res.status(201).json(baru);
   } catch (error) {
     next(error);
   }
 }
 
-module.exports = { getAll, getById, create };
+async function update(req, res, next) {
+  try {
+    const updates = {};
+    if (Object.prototype.hasOwnProperty.call(req.body, "nama")) {
+      updates.nama = req.body.nama;
+    }
+    if (Object.prototype.hasOwnProperty.call(req.body, "deskripsi")) {
+      updates.deskripsi = req.body.deskripsi;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: "Tidak ada data grup untuk diperbarui." });
+    }
+
+    const group = await Group.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+      runValidators: true,
+    });
+    if (!group) {
+      throw { status: 404, message: "Grup tidak ditemukan." };
+    }
+
+    res.json(group);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function remove(req, res, next) {
+  try {
+    const group = await Group.findByIdAndDelete(req.params.id);
+    if (!group) {
+      throw { status: 404, message: "Grup tidak ditemukan." };
+    }
+
+    res.json({ message: "Grup berhasil dihapus." });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { getAll, getById, create, update, remove };
