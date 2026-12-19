@@ -1,1 +1,1 @@
-// TODO: Halaman daftar dan detail channels.
+// TODO: Gabungkan daftar dan form channels; tangani loading, kosong, dan error.

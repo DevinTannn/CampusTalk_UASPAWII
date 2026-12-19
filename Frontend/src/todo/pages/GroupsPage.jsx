@@ -1,1 +1,1 @@
-// TODO: Halaman daftar dan detail groups.
+// TODO: Gabungkan daftar dan form groups; tangani loading, kosong, dan error.

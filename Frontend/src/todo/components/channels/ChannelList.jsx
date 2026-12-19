@@ -1,1 +1,1 @@
-// TODO: Komponen daftar channels.
+// TODO: Tampilkan hasil GET /channels dan pagination; tangani loading, kosong, dan error.
