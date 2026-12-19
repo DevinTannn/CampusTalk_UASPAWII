@@ -72,7 +72,7 @@ export default function GroupList({
         })}
       </div>
 
-      <nav className="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4" aria-label="Pagination grup">
+      <nav className="group-pagination d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4" aria-label="Pagination grup">
         <span className="small text-secondary">
           Halaman {currentPage} dari {totalPages} · Total {totalItems} grup
         </span>

@@ -17,6 +17,33 @@
   max-width: 680px;
 }
 
+.group-pagination .btn-outline-secondary {
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.group-pagination .btn:disabled {
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
+.group-pagination .btn-outline-secondary:hover {
+  color: #495057;
+  background-color: #e2e3e5;
+  border-color: #adb5bd;
+}
+
+.group-pagination .btn-outline-secondary:not(:disabled):hover,
+.group-pagination .btn-outline-secondary:not(:disabled):focus-visible,
+.group-pagination .btn-outline-secondary:not(:disabled):active {
+  color: #fff;
+  background-color: #495057;
+  border-color: #495057;
+}
+
+.group-pagination .btn-outline-secondary:not(:disabled):active {
+  transform: scale(0.97);
+}
+
 .group-card .btn {
   transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
 }
